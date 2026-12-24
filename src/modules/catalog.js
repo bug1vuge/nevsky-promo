@@ -149,7 +149,7 @@ export function initCatalog({ onUpdate, onSettle } = {}) {
 		const rest = res.length - shown.length;
 		moreBtn.hidden = rest <= 0;
 		moreCount.textContent = rest > 0 ? `(${Math.min(rest, PAGE)} из ${rest})` : '';
-		resetBtn.hidden = isDefault();
+		resetBtn.disabled = isDefault(); // кнопка всегда на месте, активна только когда есть что сбрасывать
 		onUpdate?.({ first, shown: shown.map((f) => items.get(f.id)) });
 		first = false;
 	}

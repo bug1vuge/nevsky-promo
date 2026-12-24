@@ -191,13 +191,16 @@ function initReveals() {
 	gsap.utils.toArray('[data-reveal]').filter((el) => !el.closest('.hero')).forEach((el) => {
 		gsap.fromTo(el, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } });
 	});
+	// once: true — блоки проявляются один раз; повторный запуск при прокрутке туда-обратно давал мерцание
 	ScrollTrigger.batch('[data-card]', {
-		start: 'top 88%',
-		onEnter: (els) => gsap.fromTo(els, { opacity: 0, y: 60, rotate: 1.5 }, { opacity: 1, y: 0, rotate: 0, duration: 1.1, ease: 'expo.out', stagger: .1 }),
+		start: 'top 90%',
+		once: true,
+		onEnter: (els) => gsap.fromTo(els, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 1.2, ease: 'power3.out', stagger: .12 }),
 	});
 	ScrollTrigger.batch('.about__facts li', {
 		start: 'top 90%',
-		onEnter: (els) => gsap.fromTo(els, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .9, ease: 'power3.out', stagger: .08 }),
+		once: true,
+		onEnter: (els) => gsap.fromTo(els, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 1, ease: 'power3.out', stagger: .08 }),
 	});
 }
 
@@ -236,6 +239,7 @@ function initSteps() {
 	const steps = gsap.utils.toArray('.steps__list li');
 	ScrollTrigger.batch(steps, {
 		start: 'top 85%',
+		once: true,
 		onEnter: (els) => els.forEach((el, i) => {
 			gsap.fromTo(el, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 1, ease: 'expo.out', delay: i * .15 });
 			gsap.delayedCall(.2 + i * .15, () => el.style.setProperty('--fill', '100%'));
@@ -257,7 +261,7 @@ export function revealCards(cards) {
 	ScrollTrigger.batch(els, {
 		start: 'top 92%',
 		once: true,
-		onEnter: (batch) => gsap.fromTo(batch, { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 1, ease: 'expo.out', stagger: .08 }),
+		onEnter: (batch) => gsap.fromTo(batch, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 1.1, ease: 'power3.out', stagger: .08, clearProps: 'transform' }),
 	});
 }
 export const showCards = (cards) => gsap.set(cards.map((li) => li.querySelector('.card')), { opacity: 1 });
