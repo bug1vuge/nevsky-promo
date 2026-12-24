@@ -78,6 +78,7 @@ export function initCatalog({ onUpdate, onSettle } = {}) {
 
 	let limit = PAGE;
 	let first = true;
+	let flip = null; // текущая анимация перестановки
 
 	const paintRange = (r) => {
 		const p = ((r.input.value - r.min) / (r.max - r.min)) * 100;
@@ -111,6 +112,9 @@ export function initCatalog({ onUpdate, onSettle } = {}) {
 		Object.values(ranges).forEach(paintRange);
 		const res = currentList();
 		const shown = res.slice(0, limit);
+		// если предыдущая перестановка ещё идёт — мгновенно доводим её до конца,
+		// иначе карточки останутся «вынутыми» из потока и каталог схлопнется
+		flip?.progress(1);
 		const state = animate && !first ? Flip.getState(list.children) : null;
 
 		const keep = new Set(shown.map((f) => f.id));
@@ -118,10 +122,14 @@ export function initCatalog({ onUpdate, onSettle } = {}) {
 		shown.forEach((f) => { const li = items.get(f.id); li.hidden = false; list.append(li); });
 
 		if (state) {
-			Flip.from(state, {
+			flip = Flip.from(state, {
 				duration: .7,
 				ease: 'power3.inOut',
-				absolute: true,
+				// оставшиеся карточки едут на новые места, не выпадая из потока — высота каталога
+				// всегда соответствует новому списку и следующий блок не наезжает;
+				// из потока выносятся только исчезающие карточки, пока растворяются
+				absolute: false,
+				absoluteOnLeave: true,
 				nested: true,
 				onEnter: (els) => gsap.fromTo(els, { opacity: 0, scale: .92, y: 30 }, { opacity: 1, scale: 1, y: 0, duration: .6, ease: 'power3.out', stagger: .04 }),
 				onLeave: (els) => gsap.to(els, { opacity: 0, scale: .92, duration: .4, ease: 'power2.in' }),
@@ -143,7 +151,19 @@ export function initCatalog({ onUpdate, onSettle } = {}) {
 		first = false;
 	}
 
-	form.addEventListener('input', () => { limit = PAGE; render(); });
+	// Ползунок при перетаскивании шлёт десятки событий: подпись обновляем сразу,
+	// а список перестраиваем, когда движение на мгновение остановилось
+	let timer = 0;
+	form.addEventListener('input', (e) => {
+		limit = PAGE;
+		clearTimeout(timer);
+		if (e.target.type === 'range') {
+			Object.values(ranges).forEach(paintRange);
+			timer = setTimeout(render, 180);
+		} else {
+			render();
+		}
+	});
 	form.addEventListener('submit', (e) => e.preventDefault());
 	form.addEventListener('reset', () => requestAnimationFrame(() => { limit = PAGE; render(); }));
 	document.querySelector('[data-reset-all]')?.addEventListener('click', () => form.reset());

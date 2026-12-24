@@ -59,19 +59,21 @@ function initHeader() {
 	const header = document.querySelector('[data-header]');
 	const dock = document.querySelector('[data-dock]');
 	const hero = document.querySelector('.hero');
-	let last = 0;
-	ScrollTrigger.create({
-		start: 0,
-		end: 'max',
-		onUpdate: (self) => {
-			const y = self.scroll();
-			const pastHero = y > hero.offsetHeight - 120;
-			header.classList.toggle('is-solid', y > 40);
+	let last = window.scrollY;
+	// Обычное событие прокрутки, а не ScrollTrigger: при пересчёте анимаций (например, после
+	// фильтрации) GSAP на мгновение сбрасывает прокрутку в 0 — шапка не должна на это реагировать
+	const update = () => {
+		const y = window.scrollY;
+		header.classList.toggle('is-solid', y > 40);
+		if (y !== last) {
 			header.classList.toggle('is-hidden', y > 400 && y > last && !document.querySelector('dialog[open]') && !('navScroll' in document.documentElement.dataset));
-			dock?.classList.toggle('is-visible', pastHero);
-			last = y;
-		},
-	});
+		}
+		dock?.classList.toggle('is-visible', y > hero.offsetHeight - 120);
+		last = y;
+	};
+	window.addEventListener('scroll', update, { passive: true });
+	ScrollTrigger.addEventListener('refresh', update);
+	update();
 }
 
 // ---------- Нарезка заголовков на слова ----------
@@ -190,8 +192,8 @@ function initAbout() {
 			scrollTrigger: { trigger: pin, start: 'top top', end: () => `+=${distance()}`, pin: true, scrub: 1, invalidateOnRefresh: true, anticipatePin: 1 },
 		});
 		// лёгкий параллакс картинок внутри ленты
-		rail.querySelectorAll('.place img').forEach((img) => {
-			gsap.fromTo(img, { scale: 1.12 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: img, containerAnimation: tween, start: 'left right', end: 'right left', scrub: true } });
+		rail.querySelectorAll('.place__media img').forEach((img) => {
+			gsap.fromTo(img, { scale: 1.12 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: img.parentElement, containerAnimation: tween, start: 'left right', end: 'right left', scrub: true } });
 		});
 	});
 }
