@@ -101,10 +101,11 @@
 /* ---------- Поля и формы ---------- */
 .form { display: grid; gap: 14px; }
 .field { display: grid; gap: 6px; }
-.field span { font: 400 12px/1 var(--font); color: var(--muted); }
+.field span { font: 400 clamp(12px, .6vw, 16px)/1 var(--font); color: var(--muted); }
 .field input {
 	width: 100%;
-	height: clamp(50px, 3.6vw, 60px);
+	height: clamp(50px, 3.6vw, 72px);
+	font-size: clamp(15px, .85vw, 21px);
 	padding: 0 18px;
 	border: 1px solid var(--line);
 	border-radius: 14px;
@@ -113,7 +114,7 @@
 }
 .field input:focus { outline: none; border-color: var(--dark); box-shadow: 0 0 0 4px rgba(39, 39, 39, .08); }
 .field.is-invalid input { border-color: var(--danger); box-shadow: 0 0 0 4px rgba(217, 83, 79, .12); }
-.form__note { font-size: 12px; line-height: 1.4; color: var(--muted); }
+.form__note { font-size: clamp(12px, .6vw, 15px); line-height: 1.4; color: var(--muted); }
 .form--dark .field span, .form--dark .form__note { color: rgba(255, 255, 255, .6); }
 .form--dark .field input { border-color: rgba(255, 255, 255, .25); background: rgba(255, 255, 255, .08); color: #fff; }
 .form--dark .field input::placeholder { color: rgba(255, 255, 255, .45); }
@@ -138,7 +139,7 @@ dialog.is-closing::backdrop { animation: fade-in .3s ease reverse forwards; }
 @keyframes fade-in { from { opacity: 0; } }
 
 .modal {
-	width: min(480px, calc(100vw - 24px));
+	width: min(max(480px, 24vw), calc(100vw - 24px));
 	padding: clamp(24px, 2.4vw, 40px);
 	border-radius: var(--radius-lg);
 	background: var(--light);
@@ -150,8 +151,8 @@ dialog.is-closing::backdrop { animation: fade-in .3s ease reverse forwards; }
 	transition: transform .3s var(--ease-out);
 }
 .modal__close:hover, .sheet__close:hover { transform: rotate(90deg); }
-.modal__title { margin-bottom: 10px; font: 600 clamp(20px, 1.6vw, 28px)/1.15 var(--font); }
-.modal__text { margin-bottom: 22px; color: var(--muted); }
+.modal__title { margin-bottom: 10px; font: 600 clamp(20px, 1.6vw, 38px)/1.15 var(--font); }
+.modal__text { margin-bottom: clamp(20px, 1.3vw, 32px); color: var(--muted); }
 
 /* ---------- Панель для телефона ---------- */
 .dock { display: none; }

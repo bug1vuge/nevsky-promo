@@ -4,6 +4,7 @@ export function openDialog(dialog) {
 	if (dialog.open) return;
 	dialog.classList.remove('is-closing');
 	dialog.showModal();
+	dialog.focus({ preventScroll: true }); // фокус на самом окне — без рамки фокуса на первой кнопке
 	document.documentElement.style.overflow = 'hidden';
 }
 
