@@ -125,6 +125,7 @@
 
 /* ---------- Окна (dialog) ---------- */
 dialog { padding: 0; border: 0; color: inherit; }
+dialog:focus, dialog:focus-visible { outline: none; } /* при открытии фокус на самом окне, без рамки */
 dialog::backdrop { background: rgba(20, 24, 18, .55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 dialog[open] { animation: dialog-in .5s var(--ease-out); }
 dialog[open]::backdrop { animation: fade-in .4s ease; }
