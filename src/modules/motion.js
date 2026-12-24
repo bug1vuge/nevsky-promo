@@ -3,18 +3,35 @@
 
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ScrollToPlugin } from 'gsap/ScrollToPlugin';
 
-gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
+gsap.registerPlugin(ScrollTrigger);
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mm = gsap.matchMedia();
 
 // ---------- Переходы по якорям ----------
 // Прокрутку колесом и пальцем ведёт сам браузер — она идёт в отдельном потоке и не
-// дёргается, даже когда страница занята. Плавно анимируем только переход по пунктам меню.
+// дёргается, даже когда страница занята. Плавно анимируем только переходы по ссылкам-якорям.
 function initAnchors() {
-	const easeInOut = 'sine.inOut'; // без рывка на старте, финише и в середине пути
+	const root = document.documentElement;
+	let tween = null;
+
+	// Встроенную автоостановку GSAP не используем: она срабатывает, когда браузер сам
+	// подправляет позицию (догрузилась картинка или шрифт), и переход замирает на старте.
+	// Прерываем только на настоящее действие человека.
+	const stop = () => tween?.kill();
+	['wheel', 'touchstart', 'keydown', 'mousedown'].forEach((type) => window.addEventListener(type, (e) => {
+		if (type === 'mousedown' && e.target.closest('a[href^="#"]')) return; // сам клик по ссылке
+		stop();
+	}, { passive: true }));
+
+	const targetY = (target) => {
+		if (!target) return 0;
+		const headerH = document.querySelector('[data-header]').offsetHeight;
+		const max = root.scrollHeight - innerHeight;
+		return Math.min(max, Math.max(0, target.getBoundingClientRect().top + scrollY - headerH - innerHeight * .04));
+	};
+
 	document.addEventListener('click', (e) => {
 		const a = e.target.closest('a[href^="#"]');
 		const id = a?.getAttribute('href');
@@ -26,22 +43,38 @@ function initAnchors() {
 		// останавливаемся на заголовке секции, чуть ниже шапки
 		const heading = section?.querySelector('h2');
 		const target = section ? (heading && !section.matches('footer') ? heading : section) : null;
-		const headerH = document.querySelector('[data-header]').offsetHeight;
-		const max = document.documentElement.scrollHeight - innerHeight;
-		const to = target ? Math.min(max, Math.max(0, target.getBoundingClientRect().top + scrollY - headerH - innerHeight * .04)) : 0;
-		const duration = Math.min(2.4, Math.max(.9, .6 + Math.abs(to - scrollY) / 2400));
+		const from = scrollY;
+		const to = targetY(target);
+		const duration = Math.min(2.4, Math.max(.9, .6 + Math.abs(to - from) / 2400));
 
-		document.documentElement.dataset.navScroll = ''; // шапка не прячется, пока едем по клику из меню
-		gsap.to(window, {
-			scrollTo: { y: to, autoKill: true }, // колесо или палец сразу перехватывают управление
+		stop();
+		root.dataset.navScroll = ''; // шапка не прячется, пока едем по клику
+		root.style.overflowAnchor = 'none'; // браузер не подправляет позицию во время перехода
+		const state = { p: 0 };
+		tween = gsap.to(state, {
+			p: 1,
 			duration,
-			ease: easeInOut,
-			overwrite: true,
+			ease: 'sine.inOut', // без рывка на старте, финише и в середине пути
+			onUpdate: () => {
+				// цель пересчитываем на ходу: если выше что-то догрузилось, всё равно приедем к заголовку
+				const end = targetY(target);
+				window.scrollTo(0, from + (end - from) * state.p);
+			},
 			onComplete: done,
 			onInterrupt: done,
 		});
-		// последнее событие прокрутки приходит уже после конца анимации — снимаем отметку чуть позже
-		function done() { setTimeout(() => delete document.documentElement.dataset.navScroll, 150); }
+		function done() {
+			root.style.overflowAnchor = '';
+			setTimeout(() => delete root.dataset.navScroll, 150); // последнее событие прокрутки приходит чуть позже
+		}
+
+		// подстраховка: если страница так и не сдвинулась — обычная прокрутка браузера
+		setTimeout(() => {
+			if (Math.abs(scrollY - from) < 2 && Math.abs(to - from) > 2) {
+				tween?.kill();
+				window.scrollTo({ top: to, behavior: 'smooth' });
+			}
+		}, 500);
 		history.replaceState(null, '', id === '#top' ? location.pathname + location.search : id);
 	});
 }
