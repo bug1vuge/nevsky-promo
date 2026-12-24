@@ -10,6 +10,9 @@ import { rub, mln, area, plural, roomsTitle, monthly, escape } from './format.js
 gsap.registerPlugin(Flip);
 
 const PAGE = 9;
+// на телефонах и планшетах квартиры листаются вбок — показываем все сразу, без «Показать ещё»
+const compact = matchMedia('(max-width: 1024px)');
+const pageSize = () => (compact.matches ? Infinity : PAGE);
 const STEP_PRICE = 100000;
 
 export const planSrc = (flat) => `./plans/${flat.plan}`;
@@ -76,7 +79,7 @@ export function initCatalog({ onUpdate, onSettle } = {}) {
 		r.out = form.querySelector(`[data-out="${name}"]`);
 	}
 
-	let limit = PAGE;
+	let limit = pageSize();
 	let first = true;
 	let flip = null; // текущая анимация перестановки
 
@@ -155,7 +158,7 @@ export function initCatalog({ onUpdate, onSettle } = {}) {
 	// а список перестраиваем, когда движение на мгновение остановилось
 	let timer = 0;
 	form.addEventListener('input', (e) => {
-		limit = PAGE;
+		limit = pageSize();
 		clearTimeout(timer);
 		if (e.target.type === 'range') {
 			Object.values(ranges).forEach(paintRange);
@@ -165,9 +168,13 @@ export function initCatalog({ onUpdate, onSettle } = {}) {
 		}
 	});
 	form.addEventListener('submit', (e) => e.preventDefault());
-	form.addEventListener('reset', () => requestAnimationFrame(() => { limit = PAGE; render(); }));
+	form.addEventListener('reset', () => requestAnimationFrame(() => { limit = pageSize(); render(); }));
+	compact.addEventListener('change', () => { limit = pageSize(); render({ animate: false }); });
 	document.querySelector('[data-reset-all]')?.addEventListener('click', () => form.reset());
 	moreBtn.addEventListener('click', () => { limit += PAGE; render(); });
+
+	// после смены фильтра ряд квартир на телефоне возвращаем к началу
+	form.addEventListener('change', () => { if (compact.matches) list.scrollTo({ left: 0, behavior: 'smooth' }); });
 
 	render({ animate: false });
 }

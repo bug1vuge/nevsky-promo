@@ -7,6 +7,7 @@ import { initFlatDialog } from './modules/flat-dialog.js';
 import { initLeadDialog } from './modules/dialogs.js';
 import { initForms, bindForm } from './modules/forms.js';
 import { initMotion, revealCards, showCards, refresh } from './modules/motion.js';
+import { initHscroll, refreshHscroll } from './modules/hscroll.js';
 
 document.documentElement.classList.add('js');
 
@@ -20,7 +21,8 @@ initCatalog({
 		else showCards(shown);
 	},
 	// список поменял высоту — пересчитываем точки срабатывания анимаций ниже по странице
-	onSettle: refresh,
+	onSettle: () => { refresh(); refreshHscroll(); },
 });
+initHscroll();
 initMotion();
 initFlatDialog();

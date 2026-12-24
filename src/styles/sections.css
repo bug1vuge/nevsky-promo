@@ -117,11 +117,7 @@
 .offer--dark .offer__num { color: var(--lime); }
 .offer--light { background: var(--card); }
 @media (max-width: 1100px) { .offers__grid { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 560px) {
-	.offers__grid { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 82%; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); scrollbar-width: none; }
-	.offers__grid::-webkit-scrollbar { display: none; }
-	.offer { scroll-snap-align: start; min-height: 240px; }
-}
+@media (max-width: 640px) { .offer { min-height: 240px; } }
 
 /* ---------- Каталог ---------- */
 .catalog { padding-top: 0; }
@@ -157,6 +153,7 @@
 .filters__rooms label:hover span { background: rgba(39, 39, 39, .06); }
 .filters__rooms input:checked + span { background: var(--dark); color: #fff; }
 .filters__rooms input:focus-visible + span { outline: 2px solid var(--green); outline-offset: 2px; }
+@media (max-width: 1024px) { .filters__rooms span { padding-block: 13px; } } /* на сенсорных экранах — не ниже 40px под палец */
 
 .filters__range { display: grid; gap: 8px; flex: 1 1 200px; min-width: 180px; padding-inline: 8px; }
 .filters__label { font: 400 12px/1 var(--font); color: var(--muted); }
@@ -189,6 +186,7 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.2); }
 	.filters__label { font-size: 11px; white-space: nowrap; }
 	.filters__rooms { flex: 1 1 100%; overflow-x: auto; scrollbar-width: none; }
 	.filters__rooms label { flex: 1; text-align: center; }
+	.filters__rooms span { padding: 13px 6px; } /* выше под палец и помещается даже на 320px */
 	.filters__range { flex: 1 1 calc(50% - 10px); min-width: 0; padding-inline: 4px; }
 	.filters__select { flex: 1; }
 	.filters__select select { width: 100%; height: 42px; }
@@ -311,19 +309,19 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.2); }
 
 /* компьютер: закреплённый блок ровно в высоту экрана, картинки занимают всё оставшееся место —
    подписи под ними всегда видны, на любом соотношении сторон */
-@media (min-width: 761px) {
+@media (min-width: 1025px) {
 	.about__pin { height: 100svh; min-height: 560px; grid-template-rows: auto minmax(0, 1fr); align-content: stretch; }
 	.about__rail { align-items: stretch; min-height: 0; }
 	.place { grid-template-rows: minmax(0, 1fr) auto; }
 	.place__media { height: auto; min-height: 160px; }
 }
 
-@media (max-width: 760px) {
+/* телефоны и планшеты: без закрепления, лента листается пальцем (см. hscroll.css) */
+@media (max-width: 1024px) {
 	.about__pin { min-height: 0; padding-block: var(--section); }
-	.about__rail { width: auto; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); scrollbar-width: none; }
-	.about__rail::-webkit-scrollbar { display: none; }
-	.place, .place--tall { flex: none; width: 84vw; scroll-snap-align: start; }
-	.place__media { height: 56vw; }
+	.about__rail { justify-self: stretch; width: auto; will-change: auto; } /* ширина по экрану, а не по содержимому */
+	.place, .place--tall { width: auto; }
+	.place__media { height: auto; aspect-ratio: 4 / 3; }
 	.place--tall img { object-position: center 30%; }
 }
 
@@ -342,8 +340,7 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.2); }
 .steps__n { font: 600 clamp(40px, 3.6vw, 68px)/1 var(--font); color: var(--green); letter-spacing: -.03em; }
 .steps__list h3 { font: 600 clamp(17px, 1.3vw, 24px)/1.2 var(--font); }
 .steps__list p { color: var(--muted); }
-@media (max-width: 900px) { .steps__list { grid-template-columns: repeat(2, 1fr); row-gap: 40px; } }
-@media (max-width: 520px) { .steps__list { grid-template-columns: 1fr; } }
+
 
 /* ---------- Заявка ---------- */
 .lead { display: grid; overflow: hidden; color: #fff; background: var(--dark); isolation: isolate; }
@@ -369,7 +366,7 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.2); }
 .footer__brand p { max-width: 320px; font-size: 14px; color: rgba(255, 255, 255, .55); }
 .footer__col { display: grid; gap: 8px; align-content: start; font-size: 14px; }
 .footer__col dt { font: 400 12px/1 var(--font); letter-spacing: .08em; text-transform: uppercase; color: rgba(255, 255, 255, .45); margin-bottom: 6px; }
-.footer__phone { font: 600 clamp(18px, 1.5vw, 26px)/1 var(--font); color: #fff; text-decoration: none; }
+.footer__phone { justify-self: start; padding-block: 12px; font: 600 clamp(18px, 1.5vw, 26px)/1 var(--font); color: #fff; text-decoration: none; }
 .footer__socials { display: flex; gap: 10px; margin-top: 10px; }
 .footer__socials a { transition: transform .3s var(--ease-out); }
 .footer__socials a:hover { transform: translateY(-3px); }

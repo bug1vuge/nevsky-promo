@@ -1,0 +1,65 @@
+/* =====================================================================
+   Боковой скролл карточек на телефонах и планшетах (до 1024px).
+   Ряд идёт от края до края экрана, край следующей карточки виден — понятно,
+   что ряд листается; карточки останавливаются ровно по левому краю текста.
+   Под рядом — тонкая полоса прогресса (рисует src/modules/hscroll.js).
+   ===================================================================== */
+
+.hscroll-bar { display: none; }
+
+@media (max-width: 1024px) {
+	.hscroll {
+		display: flex;
+		gap: var(--hs-gap, 14px);
+		margin-inline: calc(-1 * var(--gutter));
+		padding: 4px var(--gutter) 8px;
+		overflow-x: auto;
+		overscroll-behavior-x: contain;
+		scroll-snap-type: x mandatory;
+		scroll-padding-inline: var(--gutter);
+		scrollbar-width: none;
+		-webkit-overflow-scrolling: touch;
+	}
+	.hscroll::-webkit-scrollbar { display: none; }
+	.hscroll > * { flex: 0 0 var(--hs-w, 46%); min-width: 0; scroll-snap-align: start; }
+	.hscroll > [hidden] { display: none; }
+
+	/* ширина карточек на планшете */
+	.offers__grid.hscroll { --hs-w: 40%; }
+	.cards.hscroll { --hs-w: 46%; }
+	.steps__list.hscroll { --hs-w: 40%; --hs-gap: 24px; }
+	.about__rail.hscroll { --hs-w: 62%; margin-inline: 0; } /* лента и так во всю ширину экрана */
+	.about__rail.hscroll > .place--tall { flex-basis: 36%; }
+
+	.hscroll-bar {
+		display: block;
+		height: 3px;
+		margin-top: 16px;
+		overflow: hidden;
+		border-radius: 3px;
+		background: rgba(39, 39, 39, .12);
+		transition: opacity .3s;
+	}
+	.hscroll-bar i {
+		display: block;
+		width: calc(var(--w, 1) * 100%);
+		height: 100%;
+		border-radius: inherit;
+		background: var(--dark);
+		transform: translateX(calc(var(--x, 0) * 100%));
+		will-change: transform;
+	}
+	.hscroll-bar.is-static { opacity: 0; } /* всё поместилось — полоса не нужна */
+	.hscroll-bar--light { background: rgba(255, 255, 255, .18); }
+	.hscroll-bar--light i { background: var(--lime); }
+	.about .hscroll-bar { margin-inline: var(--gutter); }
+}
+
+/* ширина карточек на телефоне */
+@media (max-width: 640px) {
+	.offers__grid.hscroll { --hs-w: 78%; }
+	.cards.hscroll { --hs-w: 86%; }
+	.steps__list.hscroll { --hs-w: 74%; }
+	.about__rail.hscroll { --hs-w: 84%; }
+	.about__rail.hscroll > .place--tall { flex-basis: 64%; }
+}

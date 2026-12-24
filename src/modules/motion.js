@@ -182,7 +182,7 @@ function initTilt() {
 
 // ---------- «О квартале»: горизонтальная лента, которую ведёт вертикальная прокрутка ----------
 function initAbout() {
-	mm.add('(min-width: 761px)', () => {
+	mm.add('(min-width: 1025px)', () => {
 		const rail = document.querySelector('[data-rail]');
 		const pin = document.querySelector('.about__pin');
 		const distance = () => Math.max(0, rail.scrollWidth - window.innerWidth);
