@@ -1,0 +1,106 @@
+/* =====================================================================
+   База: шрифты, переменные, сброс. Фирменный стиль — как на главной
+   странице ЖК «Невский парк»: RF Dewi Expanded, Kudry для акцентов,
+   лаймовый, тёмно-зелёный и светлый «бетон».
+   ===================================================================== */
+
+@font-face { font-family: "RF Dewi Expanded"; src: url("/fonts/RFDewiExpanded-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "RF Dewi Expanded"; src: url("/fonts/RFDewiExpanded-Semibold.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "RF Dewi Expanded"; src: url("/fonts/RFDewiExpanded-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Kudry"; src: url("/fonts/Kudry-WeirdHeadline.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "NP Montserrat"; src: url("/fonts/Montserrat-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "NP Montserrat"; src: url("/fonts/Montserrat-SemiBold.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+
+:root {
+	--lime: #dbe285;
+	--lime-bright: #ebf28a;
+	--dark: #272727;
+	--green: #2c3925;
+	--green-2: #3a4a31;
+	--brown: #60584d;
+	--light: #f2eeef;
+	--card: #ffffff;
+	--gray: #e2e6e7;
+	--muted: #646666;
+	--line: #d9d5d6;
+	--danger: #d9534f;
+
+	--font: "RF Dewi Expanded", Arial, sans-serif;
+	--font-text: "NP Montserrat", Arial, sans-serif;
+	--font-accent: "Kudry", Georgia, serif;
+
+	--container: min(calc(100vw - 2 * var(--gutter)), max(1520px, 80vw)); /* на больших мониторах растёт вместе с экраном */
+	--gutter: clamp(16px, 4.5vw, 96px);
+	--radius: clamp(14px, 1.2vw, 22px);
+	--radius-lg: clamp(20px, 1.8vw, 34px);
+	--section: clamp(72px, 9vw, 168px);
+	--header-h: clamp(64px, 5.4vw, 92px);
+
+	--ease-out: cubic-bezier(.22, 1, .36, 1);
+	--ease-in-out: cubic-bezier(.65, 0, .35, 1);
+
+	color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+	-webkit-text-size-adjust: 100%;
+	scroll-padding-top: calc(var(--header-h) + 12px);
+}
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: clip; }
+
+body {
+	margin: 0;
+	background: var(--light);
+	color: var(--dark);
+	font: 400 clamp(15px, 1vw, 22px)/1.55 var(--font-text);
+	-webkit-font-smoothing: antialiased;
+	text-rendering: optimizeLegibility;
+	overflow-x: clip;
+}
+
+[hidden] { display: none !important; } /* атрибут hidden сильнее любого display из стилей */
+
+img, svg { display: block; max-width: 100%; }
+img { height: auto; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; }
+h1, h2, h3, p, dl, dd, ol, ul, figure { margin: 0; }
+ol, ul { padding: 0; list-style: none; }
+fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+
+.i { width: 1.15em; height: 1.15em; flex: none; }
+
+.container { width: var(--container); margin-inline: auto; }
+
+.visually-hidden {
+	position: fixed !important; /* вынесено из потока и невидимо — только для экранных дикторов */
+	width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+
+.skip-link {
+	position: fixed; z-index: 100; top: 8px; left: 8px;
+	padding: 10px 16px; border-radius: 10px; background: var(--lime); color: var(--dark);
+	transform: translateY(-160%); transition: transform .2s;
+}
+.skip-link:focus { transform: none; }
+
+:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+
+.accent {
+	font-family: var(--font-accent);
+	font-style: normal;
+	font-weight: 400;
+	letter-spacing: 0;
+	color: var(--lime);
+}
+
+::selection { background: var(--lime); color: var(--dark); }
+
+@media (prefers-reduced-motion: reduce) {
+	*, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

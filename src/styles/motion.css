@@ -1,0 +1,22 @@
+/* =====================================================================
+   Начальные состояния анимаций. Включаются только когда скрипт загрузился
+   (класс .js на <html>), иначе контент виден сразу.
+   ===================================================================== */
+
+.js [data-reveal],
+.js [data-card],
+.js .card,
+.js .steps__list li,
+.js .about__facts li { opacity: 0; }
+
+.js .hero__title [data-line] { transform: translateY(110%); }
+.js .hero__img { transform: scale(1.18); }
+
+/* слово заголовка секции, нарезанное скриптом */
+.split-word { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; margin-bottom: -.08em; }
+.split-word > span { display: inline-block; will-change: transform; }
+
+@media (prefers-reduced-motion: reduce) {
+	.js [data-reveal], .js [data-card], .js .card, .js .steps__list li, .js .about__facts li { opacity: 1; }
+	.js .hero__title [data-line], .js .hero__img { transform: none; }
+}
