@@ -78,6 +78,8 @@ export function initFlatDialog() {
 	const dialog = document.querySelector('[data-flat-dialog]');
 	const body = dialog.querySelector('[data-flat-body]');
 	let current = null;
+	// окно открывается и закрывается через историю — не даём браузеру прокручивать страницу при этом
+	if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
 	const idFromHash = () => Number((location.hash.match(/^#flat-(\d+)$/) || [])[1]);
 
