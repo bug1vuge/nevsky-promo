@@ -24,15 +24,32 @@ function initScroll() {
 	gsap.ticker.lagSmoothing(0);
 	setLenis(lenis);
 
-	// якорные ссылки — тоже плавно, с учётом шапки
+	// Пункты меню и другие якорные ссылки: плавный переход с мягким разгоном и торможением.
+	// Время зависит от расстояния — на соседний блок быстро, через всю страницу без «пролёта».
+	const easeInOut = (t) => -(Math.cos(Math.PI * t) - 1) / 2; // синусоида: без рывка на старте, финише и в середине пути
 	document.addEventListener('click', (e) => {
 		const a = e.target.closest('a[href^="#"]');
 		const id = a?.getAttribute('href');
 		if (!id || id === '#' || id.startsWith('#flat-')) return;
-		const target = id === '#top' ? 0 : document.querySelector(id);
-		if (target === null) return;
+		const section = id === '#top' ? null : document.querySelector(id);
+		if (id !== '#top' && !section) return;
 		e.preventDefault();
-		lenis.scrollTo(target, { offset: id === '#top' ? 0 : -60, duration: 1.4 });
+
+		// останавливаемся на заголовке секции, чтобы над ним не было пустого отступа
+		const heading = section?.querySelector('h2');
+		const target = section ? (heading && !section.matches('footer') ? heading : section) : 0;
+		const offset = section ? -Math.round(innerHeight * .04) : 0;
+		const to = target === 0 ? 0 : target.getBoundingClientRect().top + window.scrollY;
+		const duration = Math.min(2.4, Math.max(.9, .6 + Math.abs(to - window.scrollY) / 2400));
+
+		document.documentElement.dataset.navScroll = ''; // шапка не прячется, пока едем по клику из меню
+		lenis.scrollTo(target, {
+			offset,
+			duration,
+			easing: easeInOut,
+			onComplete: () => delete document.documentElement.dataset.navScroll,
+		});
+		history.replaceState(null, '', id === '#top' ? location.pathname + location.search : id);
 	});
 	return lenis;
 }
@@ -50,7 +67,7 @@ function initHeader() {
 			const y = self.scroll();
 			const pastHero = y > hero.offsetHeight - 120;
 			header.classList.toggle('is-solid', y > 40);
-			header.classList.toggle('is-hidden', y > 400 && y > last && !document.querySelector('dialog[open]'));
+			header.classList.toggle('is-hidden', y > 400 && y > last && !document.querySelector('dialog[open]') && !('navScroll' in document.documentElement.dataset));
 			dock?.classList.toggle('is-visible', pastHero);
 			last = y;
 		},
