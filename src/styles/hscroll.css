@@ -24,12 +24,15 @@
 	.hscroll > * { flex: 0 0 var(--hs-w, 46%); min-width: 0; scroll-snap-align: start; }
 	.hscroll > [hidden] { display: none; }
 
+	/* условия листаются сеткой, а не flex: так у карточек остаются общие строки (subgrid)
+	   и заголовки с текстами стоят на одних линиях */
+	.offers__grid.hscroll { display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: var(--hs-w); column-gap: var(--hs-gap, 14px); }
+
 	/* ширина карточек на планшете */
 	.offers__grid.hscroll { --hs-w: 40%; }
 	.cards.hscroll { --hs-w: 46%; }
 	.steps__list.hscroll { --hs-w: 40%; --hs-gap: 24px; }
 	.about__rail.hscroll { --hs-w: 62%; margin-inline: 0; } /* лента и так во всю ширину экрана */
-	.about__rail.hscroll > .place--tall { flex-basis: 36%; }
 
 	.hscroll-bar {
 		display: block;
@@ -61,5 +64,4 @@
 	.cards.hscroll { --hs-w: 86%; }
 	.steps__list.hscroll { --hs-w: 74%; }
 	.about__rail.hscroll { --hs-w: 84%; }
-	.about__rail.hscroll > .place--tall { flex-basis: 64%; }
 }

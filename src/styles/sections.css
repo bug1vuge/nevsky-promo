@@ -93,19 +93,21 @@
 }
 
 /* ---------- Условия ---------- */
-.offers__grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(12px, 1.2vw, 22px); }
+/* общие строки (subgrid): число, заголовок и текст стоят на одних линиях во всех карточках,
+   какой бы длины ни был текст */
+.offers__grid { display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: auto auto auto; column-gap: clamp(12px, 1.2vw, 22px); row-gap: 0; }
 .offer {
 	display: grid;
-	grid-template-rows: 1fr auto auto;
-	gap: 12px;
-	min-height: clamp(260px, 22vw, 420px);
+	grid-row: span 3;
+	grid-template-rows: subgrid;
+	row-gap: 0;
 	padding: clamp(22px, 2vw, 36px);
 	border-radius: var(--radius-lg);
 	transition: box-shadow .6s var(--ease-out); /* transform ведёт GSAP (появление, наклон) — CSS-переход на нём давал дрожание */
 }
 .offer:hover { box-shadow: 0 30px 60px -30px rgba(39, 39, 39, .45); }
-.offer__num { font: 600 clamp(48px, 5vw, 96px)/1 var(--font); letter-spacing: -.04em; }
-.offer__title { font: 600 clamp(17px, 1.3vw, 32px)/1.2 var(--font); }
+.offer__num { padding-bottom: clamp(56px, 6vw, 150px); font: 600 clamp(48px, 5vw, 96px)/1 var(--font); letter-spacing: -.04em; }
+.offer__title { margin-bottom: clamp(10px, .7vw, 16px); font: 600 clamp(17px, 1.3vw, 32px)/1.2 var(--font); }
 .offer__text { font-size: clamp(14px, .95vw, 22px); opacity: .78; }
 .offer--lime { background: var(--lime); }
 .offer--green { background: var(--green); color: #fff; }
@@ -113,8 +115,7 @@
 .offer--dark { background: var(--dark); color: #fff; }
 .offer--dark .offer__num { color: var(--lime); }
 .offer--light { background: var(--card); }
-@media (max-width: 1100px) { .offers__grid { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 640px) { .offer { min-height: 240px; } }
+
 
 /* ---------- Каталог ---------- */
 .catalog { padding-top: 0; }
@@ -222,14 +223,14 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.2); }
 .badge--sale { background: var(--lime); color: var(--dark); }
 .badge--muted { background: var(--light); color: var(--muted); }
 
-.card__body { display: grid; align-content: start; gap: 10px; padding: clamp(18px, 1.6vw, 28px); border-top: 1px solid #efecec; }
+.card__body { display: flex; flex-direction: column; gap: 10px; padding: clamp(18px, 1.6vw, 28px); border-top: 1px solid #efecec; }
 .card__meta { font-size: clamp(13px, .7vw, 17px); color: var(--muted); }
 .card__title { font: 600 clamp(17px, 1.2vw, 30px)/1.2 var(--font); }
 .card__price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-top: 4px; }
 .card__price b { font: 600 clamp(22px, 1.6vw, 40px)/1 var(--font); letter-spacing: -.02em; }
 .card__price s { font-size: clamp(14px, .75vw, 18px); color: var(--muted); }
 .card__benefit { font: 600 clamp(13px, .7vw, 17px)/1.35 var(--font); color: var(--green); }
-.card__foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; padding-top: 14px; border-top: 1px dashed var(--line); }
+.card__foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; /* всегда у нижнего края — строки платежа в ряду на одной высоте */ padding-top: 14px; border-top: 1px dashed var(--line); }
 .card__monthly { font-size: clamp(13px, .68vw, 16px); line-height: 1.35; color: var(--muted); }
 .card__monthly b { display: block; font: 600 clamp(15px, .82vw, 20px)/1.3 var(--font); color: var(--dark); }
 .card__arrow { display: grid; place-items: center; flex: none; width: 46px; height: 46px; border-radius: 50%; background: var(--light); transition: background-color .3s, transform .5s var(--ease-out); }
@@ -307,12 +308,12 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.2); }
 .about__facts li { display: grid; gap: 4px; }
 .about__facts b { font: 600 clamp(26px, 2.6vw, 48px)/1 var(--font); color: var(--lime); }
 .about__facts span { font-size: clamp(13px, .7vw, 18px); color: rgba(255, 255, 255, .65); }
-.about__rail { display: flex; gap: clamp(14px, 1.4vw, 26px); justify-self: start; width: max-content; padding-inline: var(--gutter); will-change: transform; }
+.about__rail { display: flex; gap: clamp(14px, 1.4vw, 26px); justify-self: start; width: max-content; padding-inline: calc((100% - var(--container)) / 2); will-change: transform; } /* лента начинается ровно под заголовком секции */
 .place { display: grid; grid-template-rows: auto auto; align-content: start; gap: 18px; width: clamp(300px, 46vw, 860px); }
-.place--tall { width: clamp(260px, 26vw, 480px); }
+.place--tall { width: clamp(260px, 28vw, 620px); }
 .place__media { overflow: hidden; height: clamp(220px, 50vh, 620px); border-radius: var(--radius-lg); } /* рамка-обрезка: увеличение картинки не выходит за её края */
 .place img { width: 100%; height: 100%; object-fit: cover; }
-.place__body { display: grid; gap: 8px; max-width: 520px; }
+.place__body { display: grid; align-content: start; gap: clamp(8px, .5vw, 12px); max-width: max(520px, 24vw); }
 .place h3 { font: 600 clamp(18px, 1.5vw, 36px)/1.15 var(--font); }
 .place p { color: rgba(255, 255, 255, .72); }
 
@@ -320,9 +321,12 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.2); }
    подписи под ними всегда видны, на любом соотношении сторон */
 @media (min-width: 1025px) {
 	.about__pin { height: 100svh; min-height: 560px; grid-template-rows: auto minmax(0, 1fr); align-content: stretch; }
-	.about__rail { align-items: stretch; min-height: 0; }
-	.place { grid-template-rows: minmax(0, 1fr) auto; }
+	/* общие строки (subgrid): у всех карточек ленты одна высота картинки и одна строка подписей —
+	   двухстрочный заголовок не уменьшает картинку */
+	.about__rail { display: grid; grid-auto-flow: column; grid-auto-columns: max-content; grid-template-rows: minmax(0, 1fr) auto; row-gap: 18px; min-height: 0; }
+	.place { grid-row: span 2; grid-template-rows: subgrid; gap: 0; }
 	.place__media { height: auto; min-height: 160px; }
+	.place__body { padding-top: 18px; }
 }
 
 /* телефоны и планшеты: без закрепления, лента листается пальцем (см. hscroll.css) */
@@ -363,7 +367,7 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.2); }
 	padding-block: var(--section);
 }
 .lead__text { max-width: max(560px, 30vw); margin-top: clamp(18px, 1.4vw, 32px); font-size: clamp(15px, 1.15vw, 26px); color: rgba(255, 255, 255, .78); }
-.lead .form { padding: clamp(22px, 2vw, 36px); border: 1px solid rgba(255, 255, 255, .16); border-radius: var(--radius-lg); background: rgba(16, 20, 14, .78); }
+.lead .form { padding: clamp(22px, 2vw, 36px); border: 1px solid rgba(255, 255, 255, .16); border-radius: var(--radius-lg); background: rgba(16, 20, 14, .9); }
 .lead .form-done h3, .lead .form-done p { color: #fff; }
 @media (max-width: 900px) { .lead__inner { grid-template-columns: 1fr; } }
 
