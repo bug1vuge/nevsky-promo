@@ -33,10 +33,8 @@
 .btn--outline { --btn-bg: transparent; --btn-fg: var(--dark); border-color: var(--dark); }
 .btn--outline:hover { --btn-bg: var(--dark); --btn-fg: #fff; }
 .btn--glass {
-	--btn-bg: rgba(255, 255, 255, .12);
+	--btn-bg: rgba(20, 26, 17, .35);
 	border-color: rgba(255, 255, 255, .45);
-	-webkit-backdrop-filter: blur(10px);
-	backdrop-filter: blur(10px);
 }
 .btn--glass:hover { --btn-bg: #fff; --btn-fg: var(--dark); }
 
@@ -68,9 +66,7 @@
 .header__nav a:hover::after { transform: scaleX(1); transform-origin: left; }
 .header__phone { padding-block: 14px; font: 600 clamp(13px, .86vw, 21px)/1 var(--font); text-decoration: none; white-space: nowrap; }
 .header.is-solid {
-	background: rgba(242, 238, 239, .86);
-	-webkit-backdrop-filter: blur(16px) saturate(1.4);
-	backdrop-filter: blur(16px) saturate(1.4);
+	background: rgba(242, 238, 239, .97); /* плотный фон без размытия: размытие под фиксированной шапкой пересчитывается каждый кадр прокрутки */
 	color: var(--dark);
 	box-shadow: 0 1px 0 rgba(39, 39, 39, .08);
 }
@@ -94,7 +90,9 @@
 	font: 600 clamp(15px, 1.5vw, 28px)/1 var(--font);
 	white-space: nowrap;
 }
-.marquee__track { display: flex; align-items: center; gap: clamp(18px, 2vw, 40px); width: max-content; will-change: transform; }
+.marquee__track { display: flex; align-items: center; gap: clamp(18px, 2vw, 40px); width: max-content; padding-right: clamp(18px, 2vw, 40px); }
+.marquee__track.is-running { animation: marquee 28s linear infinite; }
+@keyframes marquee { to { transform: translateX(-50%); } }
 .marquee__track i { font-style: normal; opacity: .55; }
 
 /* ---------- Поля и формы ---------- */
@@ -127,7 +125,7 @@
 /* ---------- Окна (dialog) ---------- */
 dialog { padding: 0; border: 0; color: inherit; }
 dialog:focus, dialog:focus-visible { outline: none; } /* при открытии фокус на самом окне, без рамки */
-dialog::backdrop { background: rgba(20, 24, 18, .55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+dialog::backdrop { background: rgba(20, 24, 18, .62); }
 dialog[open] { animation: dialog-in .5s var(--ease-out); }
 dialog[open]::backdrop { animation: fade-in .4s ease; }
 dialog.is-closing { animation: dialog-out .3s ease forwards; }
@@ -163,9 +161,7 @@ dialog.is-closing::backdrop { animation: fade-in .3s ease reverse forwards; }
 		gap: 8px;
 		padding: 6px;
 		border-radius: 999px;
-		background: rgba(39, 39, 39, .9);
-		-webkit-backdrop-filter: blur(14px);
-		backdrop-filter: blur(14px);
+		background: rgba(39, 39, 39, .96);
 		box-shadow: 0 14px 40px -14px rgba(0, 0, 0, .5);
 		transform: translateY(150%);
 		transition: transform .5s var(--ease-out);

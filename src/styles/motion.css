@@ -14,7 +14,7 @@
 
 /* слово заголовка секции, нарезанное скриптом */
 .split-word { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; margin-bottom: -.08em; }
-.split-word > span { display: inline-block; will-change: transform; }
+.split-word > span { display: inline-block; }
 
 @media (prefers-reduced-motion: reduce) {
 	.js [data-reveal], .js [data-card], .js .card, .js .steps__list li, .js .about__facts li { opacity: 1; }

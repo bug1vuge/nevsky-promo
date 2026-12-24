@@ -1,13 +1,9 @@
-// Открытие и закрытие <dialog> с анимацией и остановкой плавной прокрутки страницы
-
-let lenis = null;
-export const setLenis = (instance) => { lenis = instance; };
+// Открытие и закрытие <dialog> с анимацией; страница под окном не прокручивается
 
 export function openDialog(dialog) {
 	if (dialog.open) return;
 	dialog.classList.remove('is-closing');
 	dialog.showModal();
-	lenis?.stop();
 	document.documentElement.style.overflow = 'hidden';
 }
 
@@ -19,7 +15,6 @@ export function closeDialog(dialog) {
 		dialog.close();
 		if (!document.querySelector('dialog[open]')) {
 			document.documentElement.style.overflow = '';
-			lenis?.start();
 		}
 	};
 	if (matchMedia('(prefers-reduced-motion: reduce)').matches) return done();

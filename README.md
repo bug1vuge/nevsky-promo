@@ -6,8 +6,7 @@
 ## Стек
 
 - [Vite](https://vite.dev) — сборка, без фреймворка (чистый JS-модули)
-- [GSAP](https://gsap.com) + ScrollTrigger + Flip — анимации
-- [Lenis](https://lenis.darkroom.engineering) — плавная прокрутка
+- [GSAP](https://gsap.com) + ScrollTrigger + Flip + ScrollTo — анимации (прокрутка нативная, без перехвата колеса)
 
 ## Запуск
 
@@ -32,7 +31,7 @@ npm run build   # сборка в dist/
 | `src/modules/catalog.js` | фильтры, сортировка, «Показать ещё» |
 | `src/modules/flat-dialog.js` | окно квартиры, калькулятор, ссылка `#flat-<id>` |
 | `src/modules/forms.js` | маска телефона, проверка, отправка заявок |
-| `src/modules/motion.js` | анимации и плавная прокрутка |
+| `src/modules/motion.js` | анимации и плавные переходы по меню |
 | `src/styles/` | стили: база, компоненты, секции, начальные состояния анимаций |
 
 ## Данные

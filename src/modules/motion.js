@@ -1,32 +1,20 @@
-// Анимации страницы: плавная прокрутка (Lenis) + GSAP ScrollTrigger.
-// Анимируем только transform и opacity — так движение остаётся плавным и на телефонах.
+// Анимации страницы на GSAP ScrollTrigger. Прокрутку ведёт сам браузер (нативно — самый плавный
+// вариант на любом устройстве), анимируем только transform и opacity.
 
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import Lenis from 'lenis';
-import { setLenis } from './dialogs.js';
+import { ScrollToPlugin } from 'gsap/ScrollToPlugin';
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mm = gsap.matchMedia();
 
-// ---------- Плавная прокрутка ----------
-function initScroll() {
-	if (reduced) return null;
-	const lenis = new Lenis({
-		duration: 1.15,
-		easing: (t) => 1 - Math.pow(1 - t, 4),
-		prevent: (node) => !!node.closest?.('dialog, [data-lenis-prevent]'),
-	});
-	lenis.on('scroll', ScrollTrigger.update);
-	gsap.ticker.add((time) => lenis.raf(time * 1000));
-	gsap.ticker.lagSmoothing(0);
-	setLenis(lenis);
-
-	// Пункты меню и другие якорные ссылки: плавный переход с мягким разгоном и торможением.
-	// Время зависит от расстояния — на соседний блок быстро, через всю страницу без «пролёта».
-	const easeInOut = (t) => -(Math.cos(Math.PI * t) - 1) / 2; // синусоида: без рывка на старте, финише и в середине пути
+// ---------- Переходы по якорям ----------
+// Прокрутку колесом и пальцем ведёт сам браузер — она идёт в отдельном потоке и не
+// дёргается, даже когда страница занята. Плавно анимируем только переход по пунктам меню.
+function initAnchors() {
+	const easeInOut = 'sine.inOut'; // без рывка на старте, финише и в середине пути
 	document.addEventListener('click', (e) => {
 		const a = e.target.closest('a[href^="#"]');
 		const id = a?.getAttribute('href');
@@ -35,23 +23,27 @@ function initScroll() {
 		if (id !== '#top' && !section) return;
 		e.preventDefault();
 
-		// останавливаемся на заголовке секции, чтобы над ним не было пустого отступа
+		// останавливаемся на заголовке секции, чуть ниже шапки
 		const heading = section?.querySelector('h2');
-		const target = section ? (heading && !section.matches('footer') ? heading : section) : 0;
-		const offset = section ? -Math.round(innerHeight * .04) : 0;
-		const to = target === 0 ? 0 : target.getBoundingClientRect().top + window.scrollY;
-		const duration = Math.min(2.4, Math.max(.9, .6 + Math.abs(to - window.scrollY) / 2400));
+		const target = section ? (heading && !section.matches('footer') ? heading : section) : null;
+		const headerH = document.querySelector('[data-header]').offsetHeight;
+		const max = document.documentElement.scrollHeight - innerHeight;
+		const to = target ? Math.min(max, Math.max(0, target.getBoundingClientRect().top + scrollY - headerH - innerHeight * .04)) : 0;
+		const duration = Math.min(2.4, Math.max(.9, .6 + Math.abs(to - scrollY) / 2400));
 
 		document.documentElement.dataset.navScroll = ''; // шапка не прячется, пока едем по клику из меню
-		lenis.scrollTo(target, {
-			offset,
+		gsap.to(window, {
+			scrollTo: { y: to, autoKill: true }, // колесо или палец сразу перехватывают управление
 			duration,
-			easing: easeInOut,
-			onComplete: () => delete document.documentElement.dataset.navScroll,
+			ease: easeInOut,
+			overwrite: true,
+			onComplete: done,
+			onInterrupt: done,
 		});
+		// последнее событие прокрутки приходит уже после конца анимации — снимаем отметку чуть позже
+		function done() { setTimeout(() => delete document.documentElement.dataset.navScroll, 150); }
 		history.replaceState(null, '', id === '#top' ? location.pathname + location.search : id);
 	});
-	return lenis;
 }
 
 // ---------- Шапка: прячется при прокрутке вниз, возвращается при прокрутке вверх ----------
@@ -123,26 +115,38 @@ function initHero() {
 		tl.to(obj, { v: to, duration: 1.8, ease: 'power2.out', onUpdate: () => { el.textContent = obj.v.toLocaleString('ru-RU', { minimumFractionDigits: dec, maximumFractionDigits: dec }); } }, 1);
 	});
 
-	// параллакс картинки и уход контента при прокрутке
-	gsap.to('[data-hero-img]', { yPercent: 14, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
-	gsap.to('.hero__content, .hero__panel', { y: -80, opacity: .2, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'center center', end: 'bottom top', scrub: true } });
+	// параллакс картинки и уход контента при прокрутке — только с мышью/тачпадом:
+	// на телефоне такие эффекты отстают от пальца и картинка «дрожит»
+	mm.add('(hover: hover) and (pointer: fine)', () => {
+		gsap.to('[data-hero-img]', { yPercent: 14, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+		gsap.to('.hero__content, .hero__panel', { y: -80, opacity: .2, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'center center', end: 'bottom top', scrub: true } });
+	});
 }
 
-// ---------- Бегущая строка: скорость откликается на прокрутку ----------
+// ---------- Бегущая строка ----------
+// Крутится CSS-анимацией: её ведёт композитор браузера, основной поток не занят.
+// При прокрутке скорость плавно растёт и возвращается — скрипт работает только пока страница движется.
 function initMarquee() {
 	const track = document.querySelector('[data-marquee]');
 	if (!track) return;
 	track.innerHTML += track.innerHTML; // две копии для бесшовной петли
-	const loop = gsap.to(track, { xPercent: -50, duration: 28, ease: 'none', repeat: -1 });
-	let direction = 1;
-	ScrollTrigger.create({
-		onUpdate: (self) => {
-			if (self.direction !== direction) direction = self.direction;
-			const boost = Math.min(Math.abs(self.getVelocity()) / 300, 5);
-			gsap.to(loop, { timeScale: direction * (1 + boost), duration: .3, overwrite: true });
-			gsap.to(loop, { timeScale: direction, duration: 1.2, delay: .3 });
-		},
-	});
+	track.classList.add('is-running');
+	const anim = track.getAnimations?.()[0];
+	if (!anim) return;
+	let target = 1, rate = 1, lastY = scrollY, frame = 0;
+	const step = () => {
+		target += ((target > 0 ? 1 : -1) - target) * .05; // ускорение затухает
+		rate += (target - rate) * .12;
+		anim.playbackRate = rate;
+		frame = Math.abs(rate - target) > .01 || Math.abs(Math.abs(target) - 1) > .01 ? requestAnimationFrame(step) : 0;
+	};
+	window.addEventListener('scroll', () => {
+		const dy = scrollY - lastY;
+		lastY = scrollY;
+		if (!dy) return;
+		target = Math.sign(dy) * (1 + Math.min(Math.abs(dy) / 40, 4));
+		if (!frame) frame = requestAnimationFrame(step);
+	}, { passive: true });
 }
 
 // ---------- Появление заголовков и блоков ----------
@@ -186,14 +190,10 @@ function initAbout() {
 		const rail = document.querySelector('[data-rail]');
 		const pin = document.querySelector('.about__pin');
 		const distance = () => Math.max(0, rail.scrollWidth - window.innerWidth);
-		const tween = gsap.to(rail, {
+		gsap.to(rail, {
 			x: () => -distance(),
 			ease: 'none',
 			scrollTrigger: { trigger: pin, start: 'top top', end: () => `+=${distance()}`, pin: true, scrub: 1, invalidateOnRefresh: true, anticipatePin: 1 },
-		});
-		// лёгкий параллакс картинок внутри ленты
-		rail.querySelectorAll('.place__media img').forEach((img) => {
-			gsap.fromTo(img, { scale: 1.12 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: img.parentElement, containerAnimation: tween, start: 'left right', end: 'right left', scrub: true } });
 		});
 	});
 }
@@ -212,7 +212,9 @@ function initSteps() {
 
 // ---------- Фон блока заявки ----------
 function initLead() {
-	gsap.fromTo('.lead__bg', { yPercent: -8 }, { yPercent: 8, ease: 'none', scrollTrigger: { trigger: '.lead', start: 'top bottom', end: 'bottom top', scrub: true } });
+	mm.add('(hover: hover) and (pointer: fine)', () => {
+		gsap.fromTo('.lead__bg', { yPercent: -8 }, { yPercent: 8, ease: 'none', scrollTrigger: { trigger: '.lead', start: 'top bottom', end: 'bottom top', scrub: true } });
+	});
 }
 
 // ---------- Карточки квартир: появление при прокрутке ----------
@@ -235,7 +237,7 @@ export function initMotion() {
 		initHeader();
 		return;
 	}
-	initScroll();
+	initAnchors();
 	initHeader();
 	initHero();
 	initMarquee();
